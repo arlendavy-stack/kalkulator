@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Glassmorphism</title>
+    <!-- Mengambil Font Modern 'Poppins' -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS VARIABLES & ANIMASI BACKGROUND */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --text-color: #ffffff;
+            --btn-bg: rgba(255, 255, 255, 0.15);
+            --btn-hover: rgba(255, 255, 255, 0.25);
+            --btn-active: rgba(255, 255, 255, 0.05);
+            
+            /* Warna Aksen Tombol */
+            --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --operator-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            --equal-gradient: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --sci-gradient: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Background Gradasi Bergerak */
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* LAYOUT UTAMA */
+        .app-container {
+            display: flex;
+            gap: 30px;
+            max-width: 950px;
+            width: 100%;
+            padding: 20px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        /* EFFECT GLOSSY (GLASSMORPHISM) */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        /* CALCULATOR BODY */
+        .calculator {
+            padding: 25px;
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        /* HEADER */
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mode-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .mode-badge:hover { background: rgba(255, 255, 255, 0.4); }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+            margin-left: 10px;
+            transition: transform 0.2s;
+        }
+        .icon-btn:hover { transform: scale(1.1); color: #fff; }
+
+        /* SCREEN */
+        .screen {
+            text-align: right;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+        .screen:hover { background: rgba(255, 255, 255, 0.05); }
+
+        .previous-operand {
+            min-height: 25px;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .current-operand {
+            min-height: 60px;
+            font-size: 3rem;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
+        }
+
+        /* KEYPAD */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .scientific-keys {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 15px;
+        }
+
+        .scientific-keys.show { display: grid; }
+
+        .btn {
+            height: 60px;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+            background: var(--btn-bg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: var(--btn-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: var(--btn-active);
+        }
+
+        /* Special Buttons Styles */
+        .btn.sci {
+            background: var(--sci-gradient);
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .btn.clear {
+            background: linear-gradient(135deg, #ff6b6b, #ee5253);
+            grid-column: span 2;
+            color: white;
+        }
+
+        .btn.del {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn.operator {
+            background: var(--operator-gradient);
+            color: #444; /* Text slightly darker for contrast on pink */
+            font-weight: 700;
+        }
+
+        .btn.equal {
+            background: var(--equal-gradient);
+            color: #444;
+            grid-row: span 2;
+            height: auto; /* Fill height of 2 rows */
+        }
+
+        .btn.span-2 { grid-column: span 2; }
+
+        /* HISTORY PANEL */
+        .history-panel {
+            width: 100%;
+            max-width: 300px;
+            height: 600px; /* Match approximate height of calc */
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .history-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        /* Custom Scrollbar for Glass effect */
+        .history-list::-webkit-scrollbar { width: 5px; }
+        .history-list::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .history-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 5px; }
+
+        .history-item {
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .hist-eq {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 5px;
+            text-align: right;
+        }
+
+        .hist-res {
+            font-size: 1.4rem;
+            font-weight: 600;
+            text-align: right;
+            background: var(--equal-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .clear-history {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .clear-history:hover { color: #fff; text-decoration: underline; }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; padding: 10px; }
+            .calculator { width: 100%; max-width: 100%; }
+            .history-panel { 
+                display: none; 
+                position: absolute; 
+                bottom: 0; 
+                left: 0; 
+                width: 100%; 
+                height: 50vh; 
+                z-index: 20; 
+                border-radius: 25px 25px 0 0;
+            }
+            .history-panel.open { display: flex; }
+            .btn.equal { grid-row: span 1; height: 60px; }
+            .scientific-keys { display: grid; } /* Show sci by default on mobile if needed or keep toggle */
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- CALCULATOR -->
+    <div class="glass-panel calculator">
+        <div class="calc-header">
+            <div class="mode-badge" id="toggle-mode" style="color: white;">Standar</div>
+            <div>
+                <button class="icon-btn" id="toggle-history" title="Riwayat">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </button>
+                <button class="icon-btn" id="theme-info" title="Desain Glassmorphism">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen">
+            <div class="previous-operand" id="previous-operand"></div>
+            <div class="current-operand" id="current-operand">0</div>
+        </div>
+
+        <!-- Scientific Keys -->
+        <div class="scientific-keys" id="scientific-keys">
+            <button class="btn sci" data-action="sin">sin</button>
+            <button class="btn sci" data-action="cos">cos</button>
+            <button class="btn sci" data-action="tan">tan</button>
+            <button class="btn sci" data-action="log">log</button>
+            <button class="btn sci" data-action="ln">ln</button>
+            <button class="btn sci" data-action="sqrt">√</button>
+            <button class="btn sci" data-action="pow">x^y</button>
+            <button class="btn sci" data-action="pi">π</button>
+        </div>
+
+        <div class="keypad">
+            <button class="btn clear" data-action="clear">AC</button>
+            <button class="btn del" data-action="delete">DEL</button>
+            <button class="btn operator" data-operation="÷">÷</button>
+            <button class="btn operator" data-operation="×">×</button>
+
+            <button class="btn" data-number="7">7</button>
+            <button class="btn" data-number="8">8</button>
+            <button class="btn" data-number="9">9</button>
+            <button class="btn operator" data-operation="-">-</button>
+
+            <button class="btn" data-number="4">4</button>
+            <button class="btn" data-number="5">5</button>
+            <button class="btn" data-number="6">6</button>
+            <button class="btn operator" data-operation="+">+</button>
+
+            <button class="btn" data-number="1">1</button>
+            <button class="btn" data-number="2">2</button>
+            <button class="btn" data-number="3">3</button>
+            
+            <!-- Tombol Sama Dengan lebih besar (span 2 baris di desktop, tapi kita buat 1 baris di mobile) -->
+            <button class="btn equal" data-action="equals">=</button>
+            <button class="btn" data-number="0">0</button>
+            <button class="btn" data-number=".">.</button>
+        </div>
+    </div>
+
+    <!-- HISTORY PANEL -->
+    <div class="glass-panel history-panel" id="history-panel">
+        <div class="history-header">
+            <span style="font-weight: 600; letter-spacing: 1px;">RIWAYAT</span>
+            <button class="clear-history" id="clear-history">Hapus Semua</button>
+        </div>
+        <div class="history-list" id="history-list">
+            <div style="text-align: center; margin-top: 50px; color: rgba(255,255,255,0.5); font-size: 0.9rem;">
+                Mulai hitung untuk melihat riwayat...
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">Notifikasi</div>
+
+<script>
+    // --- LOGIC KALKULATOR (Core functionality) ---
+    class Calculator {
+        constructor(prev, curr) {
+            this.prev = prev;
+            this.curr = curr;
+            this.clear();
+        }
+
+        clear() {
+            this.currVal = '0';
+            this.prevVal = '';
+            this.op = undefined;
+            this.isResult = false;
+        }
+
+        delete() {
+            if (this.isResult) {
+                this.currVal = '0';
+                this.isResult = false;
+                return;
+            }
+            if (this.currVal === '0') return;
+            this.currVal = this.currVal.toString().slice(0, -1);
+            if (this.currVal === '' || this.currVal === '-') this.currVal = '0';
+        }
+
+        append(num) {
+            if (this.isResult) {
+                this.currVal = num.toString();
+                this.isResult = false;
+                return;
+            }
+            if (num === '.' && this.currVal.includes('.')) return;
+            if (this.currVal === '0' && num !== '.') {
+                this.currVal = num.toString();
+            } else {
+                this.currVal += num.toString();
+            }
+        }
+
+        chooseOp(op) {
+            if (this.currVal === '') return;
+            if (this.prevVal !== '') this.compute();
+            this.op = op;
+            this.prevVal = this.currVal;
+            this.currVal = '';
+        }
+
+        compute() {
+            let res;
+            const p = parseFloat(this.prevVal);
+            const c = parseFloat(this.currVal);
+            if (isNaN(p) || isNaN(c)) return;
+            switch (this.op) {
+                case '+': res = p + c; break;
+                case '-': res = p - c; break;
+                case '×': res = p * c; break;
+                case '÷': 
+                    if(c === 0) { showToast("Tak terhingga!"); return; }
+                    res = p / c; 
+                    break;
+                case '^': res = Math.pow(p, c); break;
+                default: return;
+            }
+            addToHistory(`${p} ${this.op} ${c}`, res);
+            this.currVal = res;
+            this.op = undefined;
+            this.prevVal = '';
+            this.isResult = true;
+        }
+
+        scientific(func) {
+            const c = parseFloat(this.currVal);
+            if (isNaN(c)) return;
+            let res;
+            let eq = "";
+            switch(func) {
+                case 'sin': res = Math.sin(c); eq = `sin(${c})`; break;
+                case 'cos': res = Math.cos(c); eq = `cos(${c})`; break;
+                case 'tan': res = Math.tan(c); eq = `tan(${c})`; break;
+                case 'log': res = Math.log10(c); eq = `log(${c})`; break;
+                case 'ln': res = Math.log(c); eq = `ln(${c})`; break;
+                case 'sqrt': 
+                    if(c < 0) { showToast("Error"); return; }
+                    res = Math.sqrt(c); eq = `√(${c})`; 
+                    break;
+                case 'pow': this.chooseOp('^'); return; // Handle as operator
+                case 'pi': this.currVal = Math.PI; this.isResult = true; return;
+                default: return;
+            }
+            res = parseFloat(res.toFixed(8));
+            addToHistory(eq, res);
+            this.currVal = res;
+            this.isResult = true;
+        }
+
+        update() {
+            this.curr.innerText = formatNum(this.currVal);
+            if (this.op != null) {
+                this.prev.innerText = `${formatNum(this.prevVal)} ${this.op}`;
+            } else {
+                this.prev.innerText = '';
+            }
+        }
+    }
+
+    // Format angka biar enak dibaca (pemisah ribuan)
+    function formatNum(num) {
+        if(num === '') return '';
+        const str = num.toString();
+        const parts = str.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return parts.join(',');
+    }
+
+    // --- DOM SETUP ---
+    const prevEl = document.getElementById('previous-operand');
+    const currEl = document.getElementById('current-operand');
+    const calc = new Calculator(prevEl, currEl);
+    const historyList = document.getElementById('history-list');
+    const toast = document.getElementById('toast');
+
+    // --- EVENTS ---
+    document.querySelectorAll('[data-number]').forEach(b => {
+        b.addEventListener('click', () => { calc.append(b.getAttribute('data-number')); calc.update(); });
+    });
+    document.querySelectorAll('[data-operation]').forEach(b => {
+        b.addEventListener('click', () => { calc.chooseOp(b.getAttribute('data-operation')); calc.update(); });
+    });
+    document.querySelectorAll('[data-action]').forEach(b => {
+        b.addEventListener('click', () => {
+            const act = b.getAttribute('data-action');
+            if(act === 'clear') { calc.clear(); calc.update(); }
+            else if(act === 'delete') { calc.delete(); calc.update(); }
+            else if(act === 'equals') { calc.compute(); calc.update(); }
+            else { calc.scientific(act); calc.update(); }
+        });
+    });
+
+    // Keyboard Support
+    document.addEventListener('keydown', e => {
+        if((e.key >= 0 && e.key <= 9) || e.key === '.') calc.append(e.key);
+        if(e.key === '=' || e.key === 'Enter') { e.preventDefault(); calc.compute(); }
+        if(e.key === 'Backspace') calc.delete();
+        if(e.key === 'Escape') calc.clear();
+        if(e.key === '+' || e.key === '-') calc.chooseOp(e.key);
+        if(e.key === '*') calc.chooseOp('×');
+        if(e.key === '/') { e.preventDefault(); calc.chooseOp('÷'); }
+        calc.update();
+    });
+
+    // --- HISTORY LOGIC ---
+    let historyData = [];
+    function addToHistory(eq, res) {
+        historyData.unshift({eq, res});
+        if(historyData.length > 20) historyData.pop();
+        renderHistory();
+    }
+    function renderHistory() {
+        if(historyData.length === 0) return;
+        historyList.innerHTML = '';
+        historyData.forEach(h => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `<div class="hist-eq">${h.eq}</div><div class="hist-res">${formatNum(h.res)}</div>`;
+            div.addEventListener('click', () => {
+                calc.currVal = h.res;
+                calc.isResult = true;
+                calc.update();
+                if(window.innerWidth <= 768) toggleHistoryPanel();
+            });
+            historyList.appendChild(div);
+        });
+    }
+
+    document.getElementById('clear-history').addEventListener('click', () => {
+        historyData = [];
+        historyList.innerHTML = '<div style="text-align: center; margin-top: 50px; color: rgba(255,255,255,0.5);">Riwayat dihapus</div>';
+    });
+
+    // --- UI CONTROLS ---
+    const sciKeys = document.getElementById('scientific-keys');
+    const modeBtn = document.getElementById('toggle-mode');
+    let isSci = false;
+    modeBtn.addEventListener('click', () => {
+        isSci = !isSci;
+        if(isSci) {
+            sciKeys.classList.add('show');
+            modeBtn.innerText = "Ilmiah";
+        } else {
+            sciKeys.classList.remove('show');
+            modeBtn.innerText = "Standar";
+        }
+    });
+
+    const histPanel = document.getElementById('history-panel');
+    const histToggle = document.getElementById('toggle-history');
+    function toggleHistoryPanel() {
+        if(window.innerWidth > 768) return; // Desktop always shows
+        histPanel.classList.toggle('open');
+    }
+    histToggle.addEventListener('click', toggleHistoryPanel);
+
+    // Copy to Clipboard
+    document.getElementById('screen').addEventListener('click', () => {
+        const txt = currEl.innerText.replace(/\./g, '');
+        if(!txt || txt === '0') return;
+        navigator.clipboard.writeText(txt).then(() => showToast("Disalin!"));
+    });
+
+    function showToast(msg) {
+        toast.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+</script>
+</body>
+</html>
